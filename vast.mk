@@ -33,11 +33,11 @@ setup::
 
 pull::
 	mkdir -p vast_outputs
-	rsync -azP --exclude 'checkpoints' $(REMOTE):$(REMOTE_DIR)/outputs/ outputs/
+	rsync -azP --exclude 'checkpoints' $(REMOTE):$(REMOTE_DIR)/vast_outputs/ vast_outputs/
 
 checkpoints::
-	mkdir -p outputs/checkpoints
-	rsync -avhP $(REMOTE):$(REMOTE_DIR)/outputs/checkpoints/ outputs/checkpoints/
+	mkdir -p vast_outputs/checkpoints
+	rsync -avhP $(REMOTE):$(REMOTE_DIR)/vast_outputs/checkpoints/ vast_outputs/checkpoints/
 
 connect::
 	ssh $(REMOTE)
