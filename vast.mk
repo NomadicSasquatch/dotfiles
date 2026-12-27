@@ -4,6 +4,8 @@ REMOTE ?= vast-train
 PROJECT_NAME ?= $(notdir $(CURDIR))
 REMOTE_DIR ?= ~/workspace/$(PROJECT_NAME)
 # TRAIN_CMD ?= python -m src.train --config configs/train.yaml
+CHECKPOINT_DIR ?=
+REPORTS_DIR ?= 
 
 EXTRA_EXCLUDES ?=
 
@@ -17,17 +19,17 @@ EXCLUDES = --exclude '.git' \
 
 .PHONY: upload download checkpoints connect train
 
-upload::
+push::
 	rsync -azP $(EXCLUDES) ./ $(REMOTE):$(REMOTE_DIR)
 
 setup::
-	ssh $(REMOTE) "mkdir -p $(PROJECT)/outputs/{logs,checkpoints,metrics,reports,plots}"
+	ssh $(REMOTE) "mkdir -p $(PROJECT)/vast_outputs/{logs,checkpoints,metrics,reports,plots}"
 	ssh $(REMOTE) "apt-get update && apt-get install -y rsync tmux python3-venv"
 	ssh $(REMOTE) "python3 -m venv --system-site-packages $(VENV)"
-	$(MAKE) upload
+	$(MAKE) push 
 	ssh $(REMOTE) "cd $(PROJECT) && $(PYTHON) -m pip install -r requirements.txt"
 
-download::
+pull::
 	mkdir -p vast_outputs
 	rsync -azP --exclude 'checkpoints' $(REMOTE):$(REMOTE_DIR)/outputs/ outputs/
 
