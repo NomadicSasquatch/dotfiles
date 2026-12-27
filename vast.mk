@@ -1,8 +1,9 @@
 # resides in root like ~/.make/vast.mk
 
+# include this file in the repo's makefile and overwrite these
 REMOTE ?= vast-train
 PROJECT_NAME ?= $(notdir $(CURDIR))
-REMOTE_DIR ?= ~/workspace/$(PROJECT_NAME)
+REMOTE_DIR ?= /workspace/$(PROJECT_NAME)
 # TRAIN_CMD ?= python -m src.train --config configs/train.yaml
 CHECKPOINT_DIR ?=
 REPORTS_DIR ?= 
@@ -20,14 +21,15 @@ EXCLUDES = --exclude '.git' \
 .PHONY: upload download checkpoints connect train
 
 push::
-	rsync -azP $(EXCLUDES) ./ $(REMOTE):$(REMOTE_DIR)
+	ssh $(REMOTE) "printf '%s\n' '$(PROJECT_NAME)'"
+	rsync -azvP $(EXCLUDES) ./ $(REMOTE):$(REMOTE_DIR)
 
 setup::
-	ssh $(REMOTE) "mkdir -p $(PROJECT)/vast_outputs/{logs,checkpoints,metrics,reports,plots}"
-	ssh $(REMOTE) "apt-get update && apt-get install -y rsync tmux python3-venv"
-	ssh $(REMOTE) "python3 -m venv --system-site-packages $(VENV)"
-	$(MAKE) push 
-	ssh $(REMOTE) "cd $(PROJECT) && $(PYTHON) -m pip install -r requirements.txt"
+	ssh $(REMOTE) "mkdir -p $(REMOTE_DIR)"
+	$(MAKE) push
+	ssh $(REMOTE) "mkdir -p $(REMOTE_DIR)/vast_outputs/{logs,checkpoints,metrics,reports,plots}"
+	ssh $(REMOTE) "apt-get update && apt-get install"
+	ssh $(REMOTE) "cd $(REMOTE_DIR) && uv init && uv sync"
 
 pull::
 	mkdir -p vast_outputs
