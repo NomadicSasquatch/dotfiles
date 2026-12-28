@@ -4,6 +4,8 @@
 REMOTE ?= vast-train
 PROJECT_NAME ?= $(notdir $(CURDIR))
 REMOTE_DIR ?= /workspace/$(PROJECT_NAME)
+# name it as root dir, like mlfs
+SESSION ?= 
 # TRAIN_CMD ?= python -m src.train --config configs/train.yaml
 CHECKPOINT_DIR ?=
 REPORTS_DIR ?= 
@@ -17,6 +19,12 @@ EXCLUDES = --exclude '.git' \
            --exclude 'outputs' \
            --exclude 'data' \
            $(EXTRA_EXCLUDES)
+
+define run-training
+	ssh -t $(REMOTE) \
+		'tmux new-session -A -s $(1) -c "$(REMOTE_DIR)" \
+		"$(2); exec bash"'
+endef
 
 .PHONY: upload download checkpoints connect train
 
@@ -42,3 +50,9 @@ checkpoints::
 connect::
 	ssh $(REMOTE)
 
+attach::
+teardown:: pull
+	ssh $(REMOTE) "printf '\nCheck for running processes {ps aux | grep python} \n\n'"
+	ssh $(REMOTE) "cd $(REMOTE_DIR) && rm -rf ~/.cache/huggingface/token ~/.netrc"
+	ssh $(REMOTE) "cd $(REMOTE_DIR) && rm -f ~/.ssh/id_*"
+	ssh $(REMOTE) "cd $(REMOTE_DIR) && history -c && rm -f ~/.bash_history"
