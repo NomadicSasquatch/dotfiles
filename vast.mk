@@ -2,6 +2,7 @@
 
 # include this file in the repo's makefile and overwrite these
 REMOTE ?= vast-train
+# strip full directory path, returns only final component
 PROJECT_NAME ?= $(notdir $(CURDIR))
 REMOTE_DIR ?= /workspace/$(PROJECT_NAME)
 # name it as root dir, like mlfs
